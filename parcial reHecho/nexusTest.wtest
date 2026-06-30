@@ -1,0 +1,84 @@
+import federacion.*
+import ciudadanos.*
+import centros.*
+describe "parte1"{
+    const auroraPrime = new Centro(capacidadMaxima=5,innovacion=6)
+    const atlas = new Ingeniero(edad=50)
+    const sigma = new Ingeniero(edad=28,nivelEspecializacion=6)
+    const echo = new Ingeniero(edad=35,nivelEspecializacion=9)
+    const sentinel = new Guardian(edad=22,reservaOperativa=120)
+    const aegis = new Guardian(edad=35,reservaOperativa=180)
+
+    method initialize() {
+        auroraPrime.agregarCiudadano(atlas)
+        auroraPrime.agregarCiudadano(sigma)
+        auroraPrime.agregarCiudadano(echo)
+        auroraPrime.agregarCiudadano(sentinel)
+        auroraPrime.agregarCiudadano(aegis)
+    }
+
+    test "Que la comunidad destacada de Aurora Prime está conformada por Echo y Aegis."{
+        assert.equals([echo,aegis],auroraPrime.comunidadDestacada())
+    }
+    test "Cambiar la potencia mínima definida por la federación a un valor de 30 y verificar que el nivel inicial de protección del centro es de 2." {
+      federacion.potenciaMinima(30)
+      assert.equals(2, auroraPrime.nivelInicialProteccion())
+    }
+
+    test "AuroraPrime es elite"{
+        assert.that(auroraPrime.esElite())
+    }
+    test "La capacidadEfectiva es de 58"{
+        assert.equals(58, auroraPrime.capacidadEfectivaProteccion())
+    }
+    test "capacitar 22 veces a Sigma y controlar que su poder efectivo es de 78"{
+        sigma.capacitacion()
+        sigma.capacitacion()
+        assert.equals(78, auroraPrime.capacidadEfectivaProteccion())
+    }
+    test "intentar agregar a otro Ciudadano"{
+        const nuevoIng = new Ingeniero (edad = 25)
+        assert.throwsExceptionWithMessage("Supera la cantidad maxima permitida", {auroraPrime.agregarCiudadano(nuevoIng)})
+    }
+}
+
+describe "test de la parte 2" {
+
+    const neoTokyo = new Centro(capacidadMaxima=5,innovacion=6)
+    const orion = new Ingeniero(edad=50)
+    const nova = new Ingeniero(edad=20)
+    const skylineOne = new Centro(capacidadMaxima=3,innovacion=5)
+    const titan = new Guardian(edad=40)
+    const vega = new Guardian(edad=22)
+
+    method initialize() {
+        neoTokyo.agregarCiudadano(orion)
+        neoTokyo.agregarCiudadano(nova)
+        skylineOne.agregarCiudadano(titan)
+        skylineOne.agregarCiudadano(vega)
+        federacion.agregarCentro(neoTokyo)
+        federacion.agregarCentro(skylineOne)
+        federacion.crearCentro()
+    }
+
+    test "ultimo centro creado tiene innovacion igual a 5" {
+        assert.equals(5,federacion.ultimoCentro().innovacion())
+    }
+
+    test "ultimo centro creado tiene que tener máxima capacidad de 3" {
+        assert.equals(3,federacion.ultimoCentro().capacidadMaxima())
+    }
+
+    test "en el ultimo centro tienen que estar nova y vega porque son más jovenes de neoTokyo y skyline one" {
+        assert.equals([nova,vega],federacion.ultimoCentro().ciudadanos())
+    }
+
+    test "nova ya no está en new tokyo" {
+        assert.notThat(neoTokyo.ciudadanos().contains(nova))
+    }
+
+    test "vega ya no está en skyline one" {
+        assert.notThat(skylineOne.ciudadanos().contains(vega))
+    }
+
+}

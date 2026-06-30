@@ -1,0 +1,79 @@
+import yo.*
+
+describe "checkpoint 1" {
+    const e1 = new Entrenador (cantidadCiclos =5, nivelPrecision= 10, rol = estratega)
+    const equipoLuminico = new Luminico (nombre = "Lumi", energia = 200,entrenador = e1 ,radiacion= 7500)
+    const equipoLuminico2= new Luminico (nombre = "Lumi2", energia = 200,entrenador = e1 ,radiacion= 4000)
+    const equipoSintetico = new Sintetico (nombre = "sinte", energia= 200 ,entrenador = e1,modulosActivos = 6, nivelProcesamiento = 1)
+    const equipoSintetico2 = new Sintetico (nombre = "sinte2", energia= 200 ,entrenador = e1,modulosActivos = 4, nivelProcesamiento = 1,tecnologias=[t1,t2])
+    const t1 = new Tecnologia (nombre= "T1",valorEnergetico=5)
+    const t2 = new Tecnologia (nombre= "T2",valorEnergetico=5)
+  test "Un entrenador no puede tener tener un rol distinto a los autorizados por la FOZ." {
+    assert.throwsExceptionWithMessage("rol no valido", {e1.cambiarRol("explorador")})
+  }
+  test "Un equipo lumínico con radiación > 5000 y sin tecnologías activas → su energía total es su energía base." {
+    assert.equals(200, equipoLuminico.energiaTotal())
+  }
+  test "Un equipo lumínico con radiación < 5000 → obtiene el bono del 10%."{
+    assert.equals(220, equipoLuminico2.energiaTotal())
+  }
+  test "Un equipo sintético con 6 módulos → aplica correctamente la penalización del 20%."{
+    assert.equals(160, equipoSintetico.energiaTotal())
+  }
+  test "Un equipo sintético con 4 módulos y 2 tecnologías complementarias → suma correctamente los valores energéticos."{
+    assert.equals(210, equipoSintetico2.energiaTotal())
+  }
+}
+describe "checkpoint 2" {
+    const e1= new Entrenador (cantidadCiclos = 12,nivelPrecision = 90,rol=estratega)
+    const e2= new Entrenador (cantidadCiclos = 11,nivelPrecision = 90,rol=arquitecto)
+    const e3= new Entrenador (cantidadCiclos = 11,nivelPrecision = 90,rol=guia)
+
+
+  test "Estratega cuántico con 12 ciclos y precisión 90 → es de élite galáctica." {
+    assert.that(e1.esEliteGalactica())
+  }
+  test "Arquitecto de energía con 11 ciclos pero sin sintonía → no es de élite."{
+    assert.notThat(e2.esEliteGalactica())
+  }
+  test "Guía mental con 15 ciclos → siempre es de élite."{
+    assert.that(e3.esEliteGalactica())
+  }
+}
+
+describe "checkpoint 3" {
+    const e1 = new Entrenador(cantidadCiclos=12,nivelPrecision=90,rol=estratega)
+  const equipoL1 = new Luminico(
+        nombre="Nova Celaris",
+        radiacion=4000,
+        energia=1000,
+        entrenador=e1,
+        cristales=["C1","C2","C3"])
+
+  const equipoS1 = new Sintetico(
+        nombre="Núcleo Helix",
+        nivelProcesamiento=8000,
+        modulosActivos=4,
+        energia=1000,
+        entrenador=e1)
+
+  method initialize() {
+      equipoL1.agregarTecnologia(new Tecnologia(activa=true,
+        nombre="T1",
+        valorEnergetico=100))
+      equipoS1.certificar()
+      equipoS1.agregarTecnologia(new Tecnologia(activa=true,
+        nombre="T2",
+        valorEnergetico=100))
+            equipoS1.certificar()
+      equipoS1.agregarTecnologia(new Tecnologia(activa=true,
+        nombre="T3",
+        valorEnergetico=150))
+  }
+  test "Equipo lumínico con 3 cristales, entrenador de élite y una tecnología activa → es de prestigio universal." {
+    assert.that(equipoL1.esPrestigioUniversal()) // tecnologia 2 xfalta de tiempo
+  }
+  test "Equipo sintético certificado con 4 módulos y todas las tecnologías activas → es de prestigio."{
+    assert.that(equipoS1.esPrestigioUniversal()) //tecnologia 1 x falta de tiempo
+  }
+}

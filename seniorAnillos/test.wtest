@@ -1,0 +1,140 @@
+import seres.*
+import territorios.*
+
+describe "checkpoint 1" {
+
+    const elfoS = new ElfoSilvano (habilidad =20, exp= 0)
+    const hobbit = new Hobbit (habilidad =30, exp= 10)
+    const enanoH = new EnanoHerrero(habilidad =40, exp= 12)
+    const territorio1 = new Territorio ()
+    method initialize() {
+        hobbit.organizarFiesta()
+        territorio1.agregarSere(elfoS)
+        territorio1.agregarSere(hobbit)
+        territorio1.agregarSere(enanoH)
+        
+        
+    }
+
+  test "la habilidad del elfo debe ser 580, la del hobbit 1100, y la del enano 300 respectivamente."{
+    assert.equals(580, elfoS.habilidad())
+    assert.equals(1100, hobbit.habilidad())
+    assert.equals(300, enanoH.habilidad())
+  }
+  test "El Hobbit tiene 45 Amigos"{
+    assert.equals(45, hobbit.amigos())
+  }
+  test "el hobbit es imortal"{
+    assert.that(hobbit.esInmortal())
+  }
+
+  test "promedio de habilidad del territorio es 660"{
+    assert.equals(660, territorio1.promedioTotalDeHabilidad())
+  }
+  test "valor maximo de habilidad es de 1100"{
+    assert.equals(1100, territorio1.valorMaximoDeHabilidad())
+  }
+
+  test "los seres torpes del territorio son el elfo y el enano"{
+    assert.equals([elfoS,enanoH], territorio1.seresTorpes())
+  }
+  test "Existe un ser mortal en el territorio"{
+    assert.that(territorio1.haySeresMortales())
+  }
+}
+
+describe "checkpoint 2" {
+    const elfoS = new ElfoSilvano (habilidad =20, exp= 0)
+    const hobbit = new Hobbit (habilidad =30, exp= 10)
+    const enanoH = new EnanoHerrero(habilidad =40, exp= 12)
+    const territorio1 = new Territorio ()
+    method initialize() {
+        hobbit.organizarFiesta()
+        territorio1.agregarSere(elfoS)
+        territorio1.agregarSere(hobbit)
+        territorio1.agregarSere(enanoH)
+        territorio1.realizarTorneo()
+        
+    }
+  test "el elfo debe saber 40 canciones" {
+    assert.equals(40, elfoS.canciones())
+  }
+  test  "el hobbit ahora debe tener 53 amigos"{
+    assert.equals(53, hobbit.amigos())
+  }
+
+  test "la ira del enano debe subir a 500"{
+    assert.equals(500, enanoH.ira())
+  }
+  test "La habilidad del elfo sigue siendo 580, la del hobbit sigue siendo 1100, la del enano pasa a 400. Por lo tanto, el único ser torpe es ahora el elfo"{
+    assert.equals(580, elfoS.habilidad())
+    assert.equals(1100, hobbit.habilidad())
+    assert.equals(1400, enanoH.habilidad())
+  }
+  test "El unico torpe es el elfo"{
+    assert.equals([elfoS], territorio1.seresTorpes())
+  }
+  test "Finalmente, indicar que en el territorio hubo una epifanía después del torneo. El elfo ahora debe saber 80 canciones, y su habilidad debe pasar a 640. La cantidad de amigos del hobbit y la ira del enano deben ser igual que antes."{
+    territorio1.epifania()
+    assert.equals(80, elfoS.canciones())
+    assert.equals(640, elfoS.habilidad())
+    assert.equals(53, hobbit.amigos())
+    assert.equals(500, enanoH.ira())
+  }
+
+  test "El capitan es EnanoH" {
+    assert.equals(enanoH, territorio1.capitan())
+  }
+  test "suenioProfundo para todos"{
+    territorio1.somnolencia()
+    assert.equals(30, elfoS.canciones())
+    assert.equals(50, hobbit.amigos())
+    assert.equals(450, enanoH.ira())
+  }
+  test "Esta en paz"{
+    const enanoH2 = new EnanoHerrero(habilidad =4000, exp= 12)
+    territorio1.agregarSere(enanoH2)
+    assert.that(territorio1.estaEnPaz())
+  }
+  test "Todos consumen algo"{
+    territorio1.consumoDeRecursos()
+    assert.equals(55, elfoS.canciones())
+    assert.equals(60,hobbit.amigos()) 
+    assert.equals(18, hobbit.canciones())
+  }
+}
+
+describe "checkpoint 3"{
+    const enanoFurioso= new EnanoFurioso(habilidad =40, exp= 12 )
+    const enanoMinero = new EnanoMinero(habilidad = 40,exp = 12)
+    const enanoH = new EnanoHerrero(habilidad =40,exp = 0) 
+    
+    test "enanoH se equilibria" {
+      enanoH.equilibrarse(5)
+      assert.equals(5, enanoH.exp())
+    }
+    test "enanoH2 no se equilibria y pierde ira"{
+        const enanoh2 = new EnanoHerrero (habilidad =40,exp = 0, ira=750)
+        assert.equals(750, enanoh2.ira())
+        enanoh2.equilibrarse(5)
+        assert.equals(700, enanoh2.ira())
+    }
+
+    test "enanoFurioso 2000 de habildad base"{
+        assert.equals(2000, enanoFurioso.habilidad())
+    }
+    test "cambia su habilidad" {
+        enanoFurioso.variarHabilidadFuriosa(-500)
+
+        assert.equals(1900, enanoFurioso.habilidad())
+    }
+    test "enano minero se equilibria y pasa todo los nuevos metos (mal nombre pero no me queda tiempo)"{
+        enanoMinero.equilibrarse(1)        
+        assert.equals(500, enanoMinero.ira())
+        enanoMinero.equilibrarse(5)        
+        assert.equals(1, enanoMinero.escondites())
+        assert.equals(450, enanoMinero.ira())
+        assert.equals(35, enanoMinero.valorEscondite())
+    }
+
+}
